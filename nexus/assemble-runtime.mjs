@@ -43,7 +43,7 @@ for(const name of ['PlayFabGameSave.dll','gaming-services-version.exe','wine-lau
 }
 // Install the native save UI in the template; Proton refreshes existing prefixes.
 for (const directory of ['system32','syswow64']) {
-  const windows = path.join(files,'share/default_pfx/drive_c/windows',directory);
+  const windows = path.join(files,'share',target.prefix,'drive_c/windows',directory);
   try { await fs.access(windows); } catch { continue; }
   await fs.copyFile(path.join(compat,'nexus-cloud-saves.py'),path.join(windows,'nexus-cloud-saves.py'));
 }

@@ -177,7 +177,7 @@ def main():
                 self.confirm_ack.set_visible(True)
                 self.confirm_ack.grab_focus()
                 self.warning.set_text('Confirm only if you accept losing the unfinished upload. Local files may be replaced. Cancel or Retry sync remains available.')
-            else:
+            elif self.confirm_ack.get_active():
                 self.finish(10)
 
         def finish(self, result):
