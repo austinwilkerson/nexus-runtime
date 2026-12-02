@@ -42,10 +42,14 @@ for(const name of ['PlayFabGameSave.dll','gaming-services-version.exe','wine-lau
   }else await fs.writeFile(path.join(compat,name),bytes,{flag:'wx'});
 }
 // Install the native save UI in the template; Proton refreshes existing prefixes.
+const cloudSaveBytes = await fs.readFile(path.join(compat,'nexus-cloud-saves.py'));
 for (const directory of ['system32','syswow64']) {
   const windows = path.join(files,'share',target.prefix,'drive_c/windows',directory);
   try { await fs.access(windows); } catch { continue; }
-  await fs.copyFile(path.join(compat,'nexus-cloud-saves.py'),path.join(windows,'nexus-cloud-saves.py'));
+  const dest = path.join(windows,'nexus-cloud-saves.py');
+  const temporary = dest + '.nexus-runtime';
+  await fs.writeFile(temporary,cloudSaveBytes,{flag:'wx'});
+  await fs.rename(temporary,dest);
 }
 const registrationSha256=await buildPackageRegistration(wine,path.join(compat,'package-registration.exe'));
 // Every target ships the pinned vkd3d shader DLL (ARM64X on ARM64). The HLSL

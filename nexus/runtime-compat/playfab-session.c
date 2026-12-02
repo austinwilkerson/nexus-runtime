@@ -98,20 +98,22 @@ static int native_choice(Dialog *dialog,const WCHAR *local,const WCHAR *remote)
     typedef LONG (WINAPI *SpawnUnix)(char *const *,int);
     UnixPath unix_path=(void*)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"wine_get_unix_file_name");
     SpawnUnix spawn=(void*)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"__wine_unix_spawnvp");
-    WCHAR helper[MAX_PATH];char left[2048],right[2048],kind[16],error[24],required[32];
+    WCHAR helper[MAX_PATH];char left[2056],right[2057],kind[16],error[24],required[32];
     char *path;LONG result;UINT length;
     if(!unix_path||!spawn) return -1;
     length=GetSystemDirectoryW(helper,MAX_PATH);
     if(!length||length+32>=MAX_PATH) return -1;
     wcscat(helper,L"\\nexus-cloud-saves.py");
     if(GetFileAttributesW(helper)==INVALID_FILE_ATTRIBUTES) return -1;
-    if(!WideCharToMultiByte(CP_UTF8,0,local,-1,left,sizeof(left),NULL,NULL)||
-       !WideCharToMultiByte(CP_UTF8,0,remote,-1,right,sizeof(right),NULL,NULL)) return -1;
+    memcpy(left,"--local=",8);
+    memcpy(right,"--remote=",9);
+    if(!WideCharToMultiByte(CP_UTF8,0,local,-1,left+8,sizeof(left)-8,NULL,NULL)||
+       !WideCharToMultiByte(CP_UTF8,0,remote,-1,right+9,sizeof(right)-9,NULL,NULL)) return -1;
     path=unix_path(helper);if(!path) return -1;
     snprintf(kind,sizeof(kind),"%u",dialog->kind);
     snprintf(error,sizeof(error),"0x%08lx",(unsigned long)dialog->error);
     snprintf(required,sizeof(required),"%llu",(unsigned long long)dialog->requiredBytes);
-    char *argv[]={"/usr/bin/python3",path,"--kind",kind,"--local",left,"--remote",right,
+    char *argv[]={"/usr/bin/python3",path,"--kind",kind,left,right,
                   "--error",error,"--required",required,NULL};
     result=spawn(argv,TRUE);
     HeapFree(GetProcessHeap(),0,path);

@@ -36,8 +36,23 @@ def save_lines(text):
     return visible, details
 
 
-def main():
-    clean_environment()
+def format_required_bytes(raw):
+    text = str(raw or '').strip()
+    if not text.isdigit():
+        return f'{text} bytes' if text else 'additional space'
+    size = int(text)
+    if size < 1024:
+        return f'{size} bytes'
+    units = ('KB', 'MB', 'GB', 'TB')
+    value = float(size)
+    for unit in units:
+        value /= 1024.0
+        if value < 1024.0 or unit == units[-1]:
+            return f'{value:.1f} {unit} ({size:,} bytes)'
+    return f'{size:,} bytes'
+
+
+def parse_args(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--kind', type=int, choices=range(1, 5), required=True)
     parser.add_argument('--local', default='')
@@ -45,7 +60,12 @@ def main():
     parser.add_argument('--error', default='')
     parser.add_argument('--required', default='')
     parser.add_argument('--preview', action='store_true')
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main():
+    clean_environment()
+    args = parse_args()
     import gi
     gi.require_version('Gtk', '4.0')
     from gi.repository import Gtk, Gdk, Gio, GLib
@@ -97,7 +117,7 @@ def main():
                 1: 'For the newest progress, close the game on the other device, let its upload finish, then choose Retry.',
                 2: 'Local and cloud progress differ. Compare the saves below before choosing. Cancel leaves the conflict unresolved.',
                 3: f'Synchronization failed ({args.error}). Check your connection and retry. Cancelling does not delete local files.',
-                4: f'Synchronization needs {args.required} bytes of free space. Free some space, then retry.'}
+                4: f'Synchronization needs {format_required_bytes(args.required)} of free space. Free some space, then retry.'}
             root.append(self.label(descriptions[args.kind], 'intro'))
             if args.kind in (1, 2):
                 cards = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14, homogeneous=True)
